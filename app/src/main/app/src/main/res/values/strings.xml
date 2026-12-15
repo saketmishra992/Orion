@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Orion</string>
+    <string name="accessibility_desc">Monitors open apps and blocks distractions until your Orion tasks are completed.</string>
+</resources>
