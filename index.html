@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Orion — Focus & Device Control</title>
+  <title>Orion — Student Focus & Device Control</title>
   <style>
     :root {
       --bg: #070910;
@@ -15,7 +15,7 @@
       --surface: #131a2b;
       --surface-2: #1b243b;
       --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.24);
+      --border-strong: rgba(148, 163, 184, 0.25);
       --accent: #6366f1;
       --accent-2: #38bdf8;
       --accent-soft: rgba(99, 102, 241, 0.16);
@@ -29,7 +29,6 @@
       --text-muted: #64748b;
       --radius-lg: 20px;
       --radius-md: 14px;
-      --radius-sm: 10px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -59,7 +58,7 @@
         #04060b;
     }
 
-    /* App Shell — Fullscreen on mobile, realistic Android frame on desktop */
+    /* App Shell */
     .app-shell {
       width: 100vw;
       height: 100dvh;
@@ -94,7 +93,7 @@
         border-radius: 50%;
         background: #020308;
         border: 2px solid #1e293b;
-        z-index: 90;
+        z-index: 250;
         pointer-events: none;
       }
     }
@@ -104,7 +103,7 @@
       position: absolute;
       inset: 0;
       background: radial-gradient(circle at center, #141b33 0%, #070910 70%);
-      z-index: 200;
+      z-index: 300;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -126,7 +125,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 14px 40px rgba(99, 102, 241, 0.45);
-      animation: pulsePop 0.8s ease;
+      animation: pulsePop 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .splash-title {
       font-size: 24px;
@@ -144,12 +143,462 @@
     }
 
     @keyframes pulsePop {
-      0% { transform: scale(0.75); opacity: 0; }
+      0% { transform: scale(0.7); opacity: 0; }
       70% { transform: scale(1.06); opacity: 1; }
       100% { transform: scale(1); }
     }
 
-    /* Top Status Bar */
+    /* ======================================================
+       REGAIN-STYLE ANIMATED ONBOARDING FLOW
+    ====================================================== */
+    .onboarding {
+      position: absolute;
+      inset: 0;
+      z-index: 180;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.22), transparent 52%),
+        radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.14), transparent 45%),
+        #070910;
+      display: none;
+      flex-direction: column;
+      padding: calc(16px + var(--safe-top)) 20px calc(22px + var(--safe-bottom));
+      overflow: hidden;
+    }
+    .onboarding.show {
+      display: flex;
+      animation: obFadeIn 0.35s ease;
+    }
+    @keyframes obFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .ob-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 36px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+    .ob-back {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ob-back.hidden { visibility: hidden; pointer-events: none; }
+
+    .ob-progress-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .ob-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ob-step-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      min-width: 32px;
+      text-align: right;
+    }
+
+    .ob-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      scrollbar-width: none;
+      padding: 6px 2px 14px;
+    }
+    .ob-stage::-webkit-scrollbar { display: none; }
+
+    .ob-slide {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+    }
+    .ob-slide.active {
+      display: flex;
+      animation: obSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes obSlideIn {
+      from { opacity: 0; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .ob-slide.active.back-anim {
+      animation: obSlideBack 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes obSlideBack {
+      from { opacity: 0; transform: translateX(-26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Animated Orbital Emblem on Welcome Screen */
+    .orb-wrap {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 26px auto 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .orb-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(99, 102, 241, 0.32);
+      animation: orbPulse 3s ease-in-out infinite;
+    }
+    .orb-ring.r1 { width: 108px; height: 108px; animation-delay: 0s; }
+    .orb-ring.r2 { width: 142px; height: 142px; border-color: rgba(56, 189, 248, 0.22); animation-delay: 0.6s; }
+    .orb-ring.r3 { width: 170px; height: 170px; border-color: rgba(99, 102, 241, 0.14); animation-delay: 1.2s; }
+
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.55; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .orb-core {
+      width: 82px;
+      height: 82px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 50px rgba(99, 102, 241, 0.55);
+      animation: floatY 3.2s ease-in-out infinite;
+      position: relative;
+      z-index: 2;
+    }
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .ob-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 8px;
+    }
+    .ob-heading {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.4px;
+      margin-bottom: 10px;
+    }
+    .ob-sub {
+      font-size: 14px;
+      color: var(--text-dim);
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .welcome-points {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .welcome-point {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(19, 26, 43, 0.85);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #e2e8f0;
+      opacity: 0;
+      transform: translateY(12px);
+      animation: staggerUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .welcome-point:nth-child(1) { animation-delay: 0.1s; }
+    .welcome-point:nth-child(2) { animation-delay: 0.22s; }
+    .welcome-point:nth-child(3) { animation-delay: 0.34s; }
+
+    @keyframes staggerUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Name Input */
+    .ob-big-input {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      color: var(--text);
+      padding: 16px 18px;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 650;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .ob-big-input:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+    }
+
+    /* Interactive Choice Cards */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .choice-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: staggerUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .choice-card:nth-child(1) { animation-delay: 0.04s; }
+    .choice-card:nth-child(2) { animation-delay: 0.09s; }
+    .choice-card:nth-child(3) { animation-delay: 0.14s; }
+    .choice-card:nth-child(4) { animation-delay: 0.19s; }
+    .choice-card:nth-child(5) { animation-delay: 0.24s; }
+    .choice-card:active { transform: scale(0.97); }
+
+    .choice-card.selected {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(56, 189, 248, 0.1));
+      border-color: var(--accent-2);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.2);
+    }
+    .choice-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .choice-emoji {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .choice-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .choice-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+    .choice-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .choice-card.selected .choice-check {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #04101a;
+      transform: scale(1.08);
+    }
+
+    /* Distraction Grid Chips */
+    .distraction-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .distraction-chip {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .distraction-chip:active { transform: scale(0.96); }
+    .distraction-chip.selected {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+    .distraction-chip .chip-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--text-muted);
+    }
+    .distraction-chip.selected .chip-tag {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Regain-Style Wake-Up Time Impact Card */
+    .impact-card {
+      background: linear-gradient(155deg, #1b1326 0%, #101526 100%);
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .impact-hours {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      background: linear-gradient(90deg, #fb7185, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.05;
+    }
+    .impact-days {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      font-size: 13px;
+      color: #fecdd3;
+      line-height: 1.45;
+    }
+    .impact-days strong {
+      font-size: 18px;
+      color: #fff;
+    }
+
+    input[type="range"].orion-slider {
+      width: 100%;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      outline: none;
+      margin: 18px 0 8px;
+    }
+    input[type="range"].orion-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: 3px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.6);
+    }
+
+    /* Animated Setup Loader + Student Pass */
+    .setup-spinner-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px 0 18px;
+    }
+    .setup-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid rgba(99, 102, 241, 0.2);
+      border-top-color: var(--accent-2);
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 12px;
+    }
+    .setup-ring.done {
+      animation: none;
+      border-color: var(--success);
+      background: var(--success-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--success);
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .setup-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+    .setup-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(19, 26, 43, 0.55);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+    .setup-item.active-step {
+      color: var(--text);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .setup-item.done-step {
+      color: #d1fae5;
+      border-color: rgba(16, 185, 129, 0.38);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .student-pass {
+      background: linear-gradient(145deg, #17213d 0%, #0d1324 100%);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+      display: none;
+      animation: pulsePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .student-pass.show { display: block; }
+
+    .ob-footer {
+      padding-top: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ======================================================
+       MAIN ORION APP UI
+    ====================================================== */
     .status-bar {
       padding: calc(10px + var(--safe-top)) 18px 8px;
       display: flex;
@@ -170,7 +619,6 @@
       font-size: 11px;
     }
 
-    /* App Header */
     .app-header {
       padding: 8px 18px 12px;
       display: flex;
@@ -182,11 +630,7 @@
       z-index: 15;
       flex-shrink: 0;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-mark {
       width: 30px;
       height: 30px;
@@ -197,11 +641,8 @@
       justify-content: center;
       box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
     }
-    .brand-name {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 1.8px;
-    }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: 1.8px; }
+
     .status-chip {
       display: inline-flex;
       align-items: center;
@@ -211,20 +652,14 @@
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.4px;
-      transition: all 0.25s ease;
     }
-    .status-chip .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-    }
+    .status-chip .dot { width: 7px; height: 7px; border-radius: 50%; }
     .status-chip.unlocked {
       background: var(--success-soft);
       color: var(--success);
       border: 1px solid rgba(16, 185, 129, 0.3);
     }
     .status-chip.unlocked .dot { background: var(--success); }
-
     .status-chip.locked {
       background: var(--danger-soft);
       color: var(--danger);
@@ -238,23 +673,65 @@
       50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
     }
 
-    /* Main Scrollable Screens */
     .screen {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 16px 24px;
+      padding: 14px 16px 24px;
       display: none;
       scrollbar-width: none;
     }
     .screen::-webkit-scrollbar { display: none; }
-    .screen.active {
-      display: block;
-      animation: screenIn 0.22s ease;
-    }
+    .screen.active { display: block; animation: screenIn 0.22s ease; }
 
     @keyframes screenIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Student Profile Strip inside Dashboard */
+    .profile-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .profile-name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .profile-meta {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .section-title {
@@ -263,16 +740,13 @@
       text-transform: uppercase;
       letter-spacing: 0.9px;
       color: var(--text-muted);
-      margin: 16px 0 8px 2px;
+      margin: 14px 0 8px 2px;
     }
     .section-title:first-child { margin-top: 2px; }
 
-    /* Hero Control Card */
     .hero-card {
       border-radius: var(--radius-lg);
-      padding: 18px;
-      position: relative;
-      overflow: hidden;
+      padding: 17px;
       border: 1px solid var(--border-strong);
       background: linear-gradient(145deg, #141c33 0%, #0d1221 100%);
       margin-bottom: 14px;
@@ -281,16 +755,11 @@
       border-color: rgba(244, 63, 94, 0.45);
       background: linear-gradient(145deg, #2b111d 0%, #110b13 100%);
     }
-    .hero-top {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 14px;
-    }
+    .hero-top { display: flex; align-items: center; gap: 13px; margin-bottom: 14px; }
     .shield-badge {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -304,16 +773,8 @@
       color: var(--danger);
       border-color: rgba(244, 63, 94, 0.45);
     }
-    .hero-title {
-      font-size: 17px;
-      font-weight: 700;
-    }
-    .hero-sub {
-      font-size: 12.5px;
-      color: var(--text-dim);
-      margin-top: 3px;
-      line-height: 1.35;
-    }
+    .hero-title { font-size: 16.5px; font-weight: 700; }
+    .hero-sub { font-size: 12.5px; color: var(--text-dim); margin-top: 3px; line-height: 1.35; }
 
     .metrics-row {
       display: grid;
@@ -325,23 +786,13 @@
       background: rgba(7, 9, 16, 0.55);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 8px;
+      padding: 9px 6px;
       text-align: center;
     }
-    .metric-val {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .metric-lbl {
-      font-size: 10.5px;
-      color: var(--text-dim);
-      margin-top: 2px;
-    }
+    .metric-val { font-size: 16.5px; font-weight: 800; color: var(--text); }
+    .metric-lbl { font-size: 10.5px; color: var(--text-dim); margin-top: 2px; }
 
-    .progress-wrap {
-      margin-bottom: 14px;
-    }
+    .progress-wrap { margin-bottom: 14px; }
     .progress-head {
       display: flex;
       justify-content: space-between;
@@ -366,7 +817,6 @@
       background: linear-gradient(90deg, var(--danger), #fb7185);
     }
 
-    /* Cards & Rows */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -374,29 +824,19 @@
       padding: 14px;
       margin-bottom: 10px;
     }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
-    /* Permission List */
     .perm-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 0;
+      padding: 11px 0;
       border-bottom: 1px solid var(--border);
     }
     .perm-row:first-child { padding-top: 2px; }
     .perm-row:last-child { border-bottom: none; padding-bottom: 2px; }
-    .perm-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .perm-left { display: flex; align-items: center; gap: 11px; }
     .perm-icon {
       width: 36px;
       height: 36px;
@@ -423,7 +863,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      transition: transform 0.12s ease, opacity 0.2s ease, filter 0.2s ease;
+      transition: transform 0.12s ease, opacity 0.2s ease;
     }
     button:active:not(:disabled) { transform: scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -449,29 +889,14 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 12px;
-      border-radius: 9px;
-    }
-    .btn-pill {
-      padding: 5px 11px;
-      font-size: 11.5px;
-      border-radius: 999px;
-    }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+    .btn-pill { padding: 5px 11px; font-size: 11.5px; border-radius: 999px; }
 
-    /* Native Switch */
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 46px;
-      height: 26px;
-      flex-shrink: 0;
-    }
+    /* Switch */
+    .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: #27324d;
       border-radius: 999px;
       transition: 0.25s;
@@ -480,10 +905,8 @@
     .slider:before {
       content: "";
       position: absolute;
-      width: 20px;
-      height: 20px;
-      left: 3px;
-      bottom: 3px;
+      width: 20px; height: 20px;
+      left: 3px; bottom: 3px;
       background: #fff;
       border-radius: 50%;
       transition: 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -493,7 +916,6 @@
     input:checked + .slider:before { transform: translateX(20px); }
     input:disabled + .slider { opacity: 0.45; cursor: not-allowed; }
 
-    /* Inputs */
     input[type="text"], input[type="number"], textarea {
       width: 100%;
       background: var(--bg-elevated);
@@ -503,7 +925,6 @@
       border-radius: 12px;
       font-size: 13.5px;
       outline: none;
-      transition: border-color 0.2s;
     }
     input:focus, textarea:focus { border-color: var(--accent-2); }
 
@@ -514,59 +935,30 @@
       border-radius: var(--radius-md);
       padding: 13px;
       margin-bottom: 10px;
-      transition: border-color 0.2s, opacity 0.2s;
     }
-    .task-card.done {
-      opacity: 0.62;
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-    .task-card.running {
-      border-color: rgba(56, 189, 248, 0.55);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15);
-    }
+    .task-card.done { opacity: 0.62; border-color: rgba(16, 185, 129, 0.35); }
+    .task-card.running { border-color: rgba(56, 189, 248, 0.55); }
     .task-title { font-size: 14px; font-weight: 650; }
-    .task-card.done .task-title {
-      text-decoration: line-through;
-      color: var(--success);
-    }
+    .task-card.done .task-title { text-decoration: line-through; color: var(--success); }
     .task-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      color: var(--text-dim);
-      margin-top: 5px;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; color: var(--text-dim); margin-top: 5px;
       font-variant-numeric: tabular-nums;
     }
-    .task-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 11px;
-      flex-wrap: wrap;
-    }
+    .task-actions { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
 
-    /* Filter Pills */
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .filter-row { display: flex; gap: 8px; margin-bottom: 12px; }
     .filter-pill {
-      background: var(--surface);
-      color: var(--text-dim);
+      background: var(--surface); color: var(--text-dim);
       border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
     }
     .filter-pill.active {
-      background: var(--accent-soft);
-      color: #c7d2fe;
+      background: var(--accent-soft); color: #c7d2fe;
       border-color: rgba(99, 102, 241, 0.45);
     }
 
-    /* Phone Home Launcher */
+    /* Phone Home */
     .launcher-widget {
       background: linear-gradient(150deg, #161f38 0%, #0d1221 100%);
       border: 1px solid var(--border-strong);
@@ -577,79 +969,34 @@
       justify-content: space-between;
       align-items: center;
     }
-    .launcher-clock {
-      font-size: 36px;
-      font-weight: 800;
-      letter-spacing: -1px;
-      line-height: 1;
-    }
-    .launcher-date {
-      font-size: 12px;
-      color: var(--text-dim);
-      margin-top: 5px;
-    }
-    .launcher-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 10px;
-      text-align: right;
-    }
+    .launcher-clock { font-size: 36px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+    .launcher-date { font-size: 12px; color: var(--text-dim); margin-top: 5px; }
+    .launcher-pill { font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 10px; text-align: right; }
 
-    .app-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px 10px;
-      padding: 4px 2px;
-    }
+    .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; padding: 4px 2px; }
     .app-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      cursor: pointer; padding: 6px; border-radius: 16px;
       transition: transform 0.12s ease, background 0.15s ease;
     }
     .app-tile:active { transform: scale(0.92); }
     .app-tile:hover { background: rgba(255,255,255,0.04); }
     .app-squircle {
-      width: 58px;
-      height: 58px;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 25px;
-      position: relative;
+      width: 58px; height: 58px; border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 25px; position: relative;
       box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
       transition: filter 0.25s ease;
     }
-    .app-tile.blocked-visual .app-squircle {
-      filter: grayscale(0.9) brightness(0.42);
-    }
+    .app-tile.blocked-visual .app-squircle { filter: grayscale(0.9) brightness(0.42); }
     .lock-pin {
-      position: absolute;
-      bottom: -4px;
-      right: -4px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--danger);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; bottom: -4px; right: -4px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--danger); color: #fff;
+      display: flex; align-items: center; justify-content: center;
       border: 2.5px solid var(--bg);
-      box-shadow: 0 3px 8px rgba(0,0,0,0.4);
     }
-    .app-label {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: #e2e8f0;
-      text-align: center;
-    }
+    .app-label { font-size: 11.5px; font-weight: 500; color: #e2e8f0; text-align: center; }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -663,100 +1010,60 @@
       z-index: 20;
     }
     .nav-btn {
-      background: none;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 5px 4px;
-      border-radius: 12px;
-      box-shadow: none;
+      background: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center;
+      gap: 4px; font-size: 10.5px; font-weight: 600;
+      padding: 5px 4px; border-radius: 12px; box-shadow: none;
     }
     .nav-btn.active { color: var(--accent-2); }
     .nav-pill-bg {
-      padding: 4px 14px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s ease;
+      padding: 4px 14px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .nav-btn.active .nav-pill-bg {
-      background: rgba(56, 189, 248, 0.14);
-    }
+    .nav-btn.active .nav-pill-bg { background: rgba(56, 189, 248, 0.14); }
 
     .gesture-bar {
-      width: 110px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      margin: 4px auto 6px;
-      display: none;
+      width: 110px; height: 4px; background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px; margin: 4px auto 6px; display: none;
     }
-    @media (min-width: 520px) {
-      .gesture-bar { display: block; }
-    }
+    @media (min-width: 520px) { .gesture-bar { display: block; } }
 
-    /* Fullscreen Overlays (Blocker & Mini-Apps) */
+    /* Overlays & Sheets */
     .overlay {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: rgba(7, 9, 16, 0.98);
       backdrop-filter: blur(18px);
       z-index: 60;
-      display: none;
-      flex-direction: column;
+      display: none; flex-direction: column;
       padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
     }
-    .overlay.show {
-      display: flex;
-      animation: fadeScale 0.2s ease;
-    }
-
+    .overlay.show { display: flex; animation: fadeScale 0.2s ease; }
     @keyframes fadeScale {
       from { opacity: 0; transform: scale(0.97); }
       to { opacity: 1; transform: scale(1); }
     }
 
     .blocker-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 14px;
+      flex: 1; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center; gap: 14px;
     }
     .blocker-ring {
-      width: 84px;
-      height: 84px;
-      border-radius: 26px;
-      background: var(--danger-soft);
-      border: 2px solid var(--danger);
-      color: var(--danger);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 84px; height: 84px; border-radius: 26px;
+      background: var(--danger-soft); border: 2px solid var(--danger);
+      color: var(--danger); display: flex; align-items: center; justify-content: center;
       box-shadow: 0 0 40px rgba(244, 63, 94, 0.3);
     }
 
-    /* Android Bottom Sheet (Permissions & Lock Confirmation) */
     .sheet-backdrop {
-      position: absolute;
-      inset: 0;
+      position: absolute; inset: 0;
       background: rgba(0, 0, 0, 0.68);
       backdrop-filter: blur(4px);
-      z-index: 80;
-      display: none;
-      align-items: flex-end;
+      z-index: 90;
+      display: none; align-items: flex-end;
     }
     .sheet-backdrop.show { display: flex; }
     .sheet {
-      width: 100%;
-      background: #131a2b;
+      width: 100%; background: #131a2b;
       border-top: 1px solid var(--border-strong);
       border-radius: 24px 24px 0 0;
       padding: 12px 20px calc(22px + var(--safe-bottom));
@@ -767,11 +1074,8 @@
       to { transform: translateY(0); }
     }
     .sheet-handle {
-      width: 40px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
-      margin: 0 auto 16px;
+      width: 40px; height: 4px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2); margin: 0 auto 16px;
     }
     .sheet-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
     .sheet-desc { font-size: 13px; color: var(--text-dim); line-height: 1.5; margin-bottom: 16px; }
@@ -779,55 +1083,28 @@
 
     /* Calculator */
     .calc-display {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 16px;
-      padding: 18px;
-      font-size: 28px;
-      font-weight: 700;
-      text-align: right;
-      margin-bottom: 12px;
-      min-height: 68px;
-      word-break: break-all;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 16px; padding: 18px; font-size: 28px; font-weight: 700;
+      text-align: right; margin-bottom: 12px; min-height: 68px; word-break: break-all;
     }
-    .calc-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 9px;
-    }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
     .calc-grid button {
-      padding: 17px;
-      font-size: 18px;
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 14px;
+      padding: 17px; font-size: 18px; background: var(--surface-2);
+      color: var(--text); border-radius: 14px;
     }
     .calc-grid button.op { background: var(--accent); color: #fff; }
 
-    /* Floating Toast */
+    /* Toast */
     .toast {
-      position: absolute;
-      top: calc(56px + var(--safe-top));
-      left: 50%;
+      position: absolute; top: calc(56px + var(--safe-top)); left: 50%;
       transform: translateX(-50%) translateY(-10px);
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid var(--border-strong);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      z-index: 120;
-      opacity: 0;
-      pointer-events: none;
-      white-space: nowrap;
+      background: #1e293b; color: #f8fafc; border: 1px solid var(--border-strong);
+      padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      z-index: 220; opacity: 0; pointer-events: none; white-space: nowrap;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
@@ -848,6 +1125,134 @@
     <div class="splash-sub">Absolute Focus. Zero Distractions.</div>
   </div>
 
+  <!-- ======================================================
+       REGAIN-STYLE ANIMATED STUDENT ONBOARDING
+  ====================================================== -->
+  <div id="onboarding" class="onboarding">
+    <div class="ob-top">
+      <button id="obBackBtn" class="ob-back hidden" onclick="obPrev()" aria-label="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="ob-progress-track">
+        <div id="obProgressFill" class="ob-progress-fill"></div>
+      </div>
+      <span id="obStepTag" class="ob-step-tag"></span>
+    </div>
+
+    <div class="ob-stage">
+      <!-- STEP 0: WELCOME -->
+      <div class="ob-slide active" data-step="0">
+        <div class="orb-wrap">
+          <div class="orb-ring r1"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div>
+          <div class="orb-core">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 5v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V5l-8-3z"/>
+              <circle cx="12" cy="11" r="2.2" fill="white"/>
+            </svg>
+          </div>
+        </div>
+        <div style="text-align:center;">
+          <div class="ob-kicker">WELCOME TO ORION</div>
+          <h1 class="ob-heading">Reclaim Your Focus.</h1>
+          <p class="ob-sub" style="margin-bottom:16px;">Built for students who refuse to let scrolling ruin their goals.</p>
+        </div>
+        <div class="welcome-points">
+          <div class="welcome-point"><span>🛡️</span><span>Full phone lockdown until daily tasks finish</span></div>
+          <div class="welcome-point"><span>🎯</span><span>Only study essentials stay open in Lockdown</span></div>
+          <div class="welcome-point"><span>⚡</span><span>Personalized to your class & target exam</span></div>
+        </div>
+      </div>
+
+      <!-- STEP 1: STUDENT NAME -->
+      <div class="ob-slide" data-step="1">
+        <div class="ob-kicker">STEP 1 • YOUR IDENTITY</div>
+        <h2 class="ob-heading">What should Orion call you?</h2>
+        <p class="ob-sub">Let's personalize your focus shield and daily mission dashboard.</p>
+        <input type="text" id="obNameInput" class="ob-big-input" placeholder="Enter your first name..." maxlength="24" oninput="onObNameChange()" />
+        <p style="font-size:12px; color:var(--text-muted); margin-top:12px;">Stored privately on your device only.</p>
+      </div>
+
+      <!-- STEP 2: CLASS / STAGE -->
+      <div class="ob-slide" data-step="2">
+        <div class="ob-kicker">STEP 2 • ACADEMIC STAGE</div>
+        <h2 class="ob-heading" id="obClassHeading">Which class are you in?</h2>
+        <p class="ob-sub">Orion adapts your study blocks to your academic level.</p>
+        <div class="choice-list" id="obClassList"></div>
+      </div>
+
+      <!-- STEP 3: TARGET EXAM / GOAL -->
+      <div class="ob-slide" data-step="3">
+        <div class="ob-kicker">STEP 3 • MAIN MISSION</div>
+        <h2 class="ob-heading">What are you preparing for?</h2>
+        <p class="ob-sub">We'll set up your first focus tasks around this goal.</p>
+        <div class="choice-list" id="obGoalList"></div>
+      </div>
+
+      <!-- STEP 4: DISTRACTION TRIGGERS -->
+      <div class="ob-slide" data-step="4">
+        <div class="ob-kicker">STEP 4 • DISTRACTION AUDIT</div>
+        <h2 class="ob-heading">Which apps pull you off track?</h2>
+        <p class="ob-sub">Tap all that apply. Orion will lock these automatically.</p>
+        <div class="distraction-grid" id="obDistractionGrid"></div>
+      </div>
+
+      <!-- STEP 5: DAILY DISTRACTION IMPACT (REGAIN WAKE-UP MOMENT) -->
+      <div class="ob-slide" data-step="5">
+        <div class="ob-kicker">STEP 5 • REALITY CHECK</div>
+        <h2 class="ob-heading" id="obImpactHeading">How much time do you lose daily?</h2>
+        <p class="ob-sub">Slide to match your usual daily scrolling or gaming time.</p>
+
+        <div class="impact-card">
+          <div style="font-size:11.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px;">Daily Distraction Time</div>
+          <div class="impact-hours"><span id="obHoursVal">3.5</span> hrs/day</div>
+          <input type="range" id="obHoursSlider" class="orion-slider" min="1" max="8" step="0.5" value="3.5" oninput="updateImpactCalc()" />
+          <div class="row" style="font-size:11px; color:var(--text-muted);">
+            <span>1 hr</span><span>4 hrs</span><span>8 hrs</span>
+          </div>
+          <div class="impact-days">
+            That equals <strong id="obDaysLost">53 full days</strong> every year lost to distractions.<br>
+            Orion helps you turn those hours into rank-building study time.
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 6: ANIMATED SETUP + STUDENT PASS -->
+      <div class="ob-slide" data-step="6">
+        <div class="setup-spinner-wrap">
+          <div id="setupRing" class="setup-ring"></div>
+          <h2 id="setupTitle" style="font-size:20px; font-weight:800; text-align:center;">Calibrating Orion...</h2>
+          <p id="setupSub" style="font-size:12.5px; color:var(--text-dim); margin-top:4px; text-align:center;">Building your custom anti-distraction shield</p>
+        </div>
+
+        <div class="setup-checklist" id="setupChecklist">
+          <div class="setup-item" id="chk-0"><span>○</span><span id="chkText-0">Setting up student profile</span></div>
+          <div class="setup-item" id="chk-1"><span>○</span><span id="chkText-1">Locking selected distraction apps</span></div>
+          <div class="setup-item" id="chk-2"><span>○</span><span id="chkText-2">Generating goal-based starter tasks</span></div>
+          <div class="setup-item" id="chk-3"><span>○</span><span>Arming Orion Focus Engine</span></div>
+        </div>
+
+        <div id="studentPass" class="student-pass">
+          <div class="row" style="margin-bottom:10px;">
+            <span style="font-size:10.5px; font-weight:800; letter-spacing:1.6px; color:var(--accent-2);">ORION FOCUS PASS</span>
+            <span style="font-size:11px; color:var(--success); font-weight:700;">● READY</span>
+          </div>
+          <div style="font-size:19px; font-weight:800;" id="passName">Student</div>
+          <div style="font-size:12.5px; color:var(--text-dim); margin-top:2px;" id="passClassGoal">Class 12 • JEE</div>
+          <div class="row" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:12px;">
+            <span style="color:var(--text-dim);">Apps Guarded: <strong id="passBlocked" style="color:var(--text);">5</strong></span>
+            <span style="color:var(--text-dim);">Goal Reclaim: <strong id="passReclaim" style="color:var(--success);">53d/yr</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ob-footer">
+      <button id="obNextBtn" class="btn-primary" onclick="obNext()">Get Started</button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast"></div>
 
@@ -861,7 +1266,7 @@
     </div>
   </div>
 
-  <!-- Persistent App Header -->
+  <!-- App Header -->
   <div class="app-header">
     <div class="brand">
       <div class="brand-mark">
@@ -878,18 +1283,30 @@
     </div>
   </div>
 
-  <!-- TAB 1: CONTROL / DASHBOARD -->
+  <!-- TAB 1: CONTROL -->
   <div id="screen-control" class="screen active">
+    <!-- Student Profile Strip -->
+    <div class="profile-strip">
+      <div class="profile-left">
+        <div class="avatar-circle" id="profileAvatar">S</div>
+        <div style="min-width:0;">
+          <div class="profile-name" id="profileName">Student</div>
+          <div class="profile-meta" id="profileMeta">Class 12 • JEE Prep</div>
+        </div>
+      </div>
+      <button id="replayIntroBtn" class="btn-ghost btn-pill" onclick="replayOnboarding()">Edit Intro</button>
+    </div>
+
     <div id="heroCard" class="hero-card">
       <div class="hero-top">
-        <div class="shield-badge" id="heroShieldIcon">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="shield-badge">
+          <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2L4 5v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V5l-8-3z"/>
           </svg>
         </div>
         <div>
           <div class="hero-title" id="heroTitle">Ready for Lockdown</div>
-          <div class="hero-sub" id="heroSub">Grant full device control and finish your tasks to unlock all apps.</div>
+          <div class="hero-sub" id="heroSub">Grant full control and finish your tasks to unlock all apps.</div>
         </div>
       </div>
 
@@ -980,7 +1397,7 @@
     </div>
 
     <div style="text-align: center; margin-top: 12px;">
-      <button id="resetDemoBtn" class="btn-ghost btn-sm" onclick="resetAppData()">Reset Saved Data</button>
+      <button id="resetDemoBtn" class="btn-ghost btn-sm" onclick="resetAppData()">Reset All Data</button>
     </div>
   </div>
 
@@ -988,7 +1405,7 @@
   <div id="screen-tasks" class="screen">
     <div class="section-title">Add Required Task</div>
     <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-      <input type="text" id="newTaskTitle" placeholder="e.g., Solve 30 Calculus problems" />
+      <input type="text" id="newTaskTitle" placeholder="e.g., Solve 30 Physics problems" />
       <div class="row">
         <input type="number" id="newTaskMinutes" placeholder="Timer mins (0 = checklist)" min="0" max="360" />
         <button class="btn-primary" style="width:auto; white-space:nowrap;" onclick="addTask()">+ Add Task</button>
@@ -1018,7 +1435,7 @@
     <div class="launcher-widget">
       <div>
         <div class="launcher-clock" id="homeClock">12:00</div>
-        <div class="launcher-date" id="homeDate">Wednesday, Dec 16</div>
+        <div class="launcher-date" id="homeDate">Today</div>
       </div>
       <div id="homeStatusBadge" class="launcher-pill"></div>
     </div>
@@ -1062,7 +1479,7 @@
   </div>
 
   <!-- ANDROID SYSTEM BOTTOM SHEET -->
-  <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet(event)">
+  <div id="sheetBackdrop" class="sheet-backdrop" onclick="closeSheet()">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <div class="sheet-title" id="sheetTitle">System Permission</div>
@@ -1105,16 +1522,70 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "orion_app_state_v1";
+  const STORAGE_KEY = "orion_app_state_v2";
+
+  const CLASS_OPTIONS = [
+    { id: "Class 9–10", emoji: "📘", sub: "Foundation & School Boards" },
+    { id: "Class 11", emoji: "⚡", sub: "Building core concepts" },
+    { id: "Class 12", emoji: "🎯", sub: "Boards + Entrance sprint" },
+    { id: "Dropper / Gap Year", emoji: "🔥", sub: "All-in competitive focus" },
+    { id: "College / University", emoji: "🎓", sub: "Semester, placements & projects" }
+  ];
+
+  const GOAL_OPTIONS = [
+    { id: "JEE Main & Advanced", emoji: "🚀", sub: "Physics, Chemistry & Maths grind" },
+    { id: "NEET Medical", emoji: "🩺", sub: "NCERT mastery & daily MCQs" },
+    { id: "Board Exams (95%+)", emoji: "🏆", sub: "High-scoring revision & papers" },
+    { id: "Competitive / Govt", emoji: "🏛️", sub: "UPSC, SSC, NDA & daily mock tests" },
+    { id: "Coding & Self-Study", emoji: "💻", sub: "Deep work without tab switching" }
+  ];
+
+  const DISTRACTION_OPTIONS = [
+    { id: "insta", name: "Instagram", icon: "📸", desc: "Reels & DMs" },
+    { id: "yt", name: "YouTube", icon: "▶️", desc: "Shorts & rabbit holes" },
+    { id: "games", name: "Mobile Games", icon: "🎮", desc: "Quick match traps" },
+    { id: "whatsapp", name: "WhatsApp", icon: "💬", desc: "Group chats & pings" },
+    { id: "settings", name: "System Settings", icon: "⚙️", desc: "Bypass attempts" }
+  ];
+
+  function getStarterTasksForGoal(goal) {
+    if (goal === "JEE Main & Advanced") {
+      return [
+        { id: 1, title: "Solve 25 JEE PYQs (Physics / Maths)", durationSec: 0, remainingSec: 0, completed: false, running: false },
+        { id: 2, title: "Deep Focus Concept Block", durationSec: 1500, remainingSec: 1500, completed: false, running: false }
+      ];
+    }
+    if (goal === "NEET Medical") {
+      return [
+        { id: 1, title: "Revise 1 NCERT Biology Chapter", durationSec: 0, remainingSec: 0, completed: false, running: false },
+        { id: 2, title: "Timed 45-Min MCQ Practice", durationSec: 2700, remainingSec: 2700, completed: false, running: false }
+      ];
+    }
+    if (goal === "Board Exams (95%+)") {
+      return [
+        { id: 1, title: "Complete 1 Sample Paper Section", durationSec: 0, remainingSec: 0, completed: false, running: false },
+        { id: 2, title: "Formula & Derivation Revision", durationSec: 1500, remainingSec: 1500, completed: false, running: false }
+      ];
+    }
+    return [
+      { id: 1, title: "Finish Today's Top Study Target", durationSec: 0, remainingSec: 0, completed: false, running: false },
+      { id: 2, title: "Deep Focus Study Block", durationSec: 1500, remainingSec: 1500, completed: false, running: false }
+    ];
+  }
 
   function getDefaultState() {
     return {
+      profile: {
+        onboarded: false,
+        name: "",
+        studentClass: "Class 12",
+        goal: "JEE Main & Advanced",
+        dailyLostHours: 3.5,
+        distractions: ["insta", "yt", "games", "whatsapp", "settings"]
+      },
       isLocked: false,
       permissions: { accessibility: false, admin: false, overlay: false },
-      tasks: [
-        { id: 1, title: "Revise 1 Chapter Formula Sheet", durationSec: 0, remainingSec: 0, completed: false, running: false },
-        { id: 2, title: "Deep Focus Study Block", durationSec: 1500, remainingSec: 1500, completed: false, running: false }
-      ],
+      tasks: getStarterTasksForGoal("JEE Main & Advanced"),
       apps: [
         { id: "calc", name: "Calculator", icon: "🧮", grad: "linear-gradient(135deg,#2563eb,#1d4ed8)", allowed: true },
         { id: "notes", name: "Study Notes", icon: "📝", grad: "linear-gradient(135deg,#10b981,#047857)", allowed: true },
@@ -1137,12 +1608,17 @@
   let calcValue = "";
   let toastTimer = null;
 
+  // Onboarding temp draft
+  let obStep = 0;
+  let obDraft = { ...state.profile, distractions: [...state.profile.distractions] };
+  let obSetupTimers = [];
+  let obSetupFinished = false;
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return getDefaultState();
       const parsed = JSON.parse(raw);
-      // Catch up running timers across refreshes
       const elapsedSec = Math.max(0, Math.floor((Date.now() - (parsed.lastSavedAt || Date.now())) / 1000));
       if (Array.isArray(parsed.tasks)) {
         parsed.tasks.forEach(t => {
@@ -1171,12 +1647,263 @@
     } catch {}
   }
 
-  // Hide boot splash smoothly
+  // Boot Splash + Auto-launch Onboarding if new student
   window.addEventListener("load", () => {
-    setTimeout(() => document.getElementById("splash").classList.add("hide"), 750);
+    if (!state.profile.onboarded) {
+      openOnboarding(0);
+    }
+    setTimeout(() => document.getElementById("splash").classList.add("hide"), 700);
   });
 
-  // Live Clock & Date
+  // ======================================================
+  // ONBOARDING ENGINE
+  // ======================================================
+  function openOnboarding(startStep = 0) {
+    obDraft = {
+      name: state.profile.name || "",
+      studentClass: state.profile.studentClass || "Class 12",
+      goal: state.profile.goal || "JEE Main & Advanced",
+      dailyLostHours: state.profile.dailyLostHours || 3.5,
+      distractions: [...(state.profile.distractions || ["insta", "yt", "games"])]
+    };
+    document.getElementById("obNameInput").value = obDraft.name;
+    document.getElementById("obHoursSlider").value = obDraft.dailyLostHours;
+    updateImpactCalc();
+    renderObChoices();
+    document.getElementById("onboarding").classList.add("show");
+    goObStep(startStep, false);
+  }
+
+  function replayOnboarding() {
+    if (state.isLocked) {
+      showToast("Finish Lockdown tasks before editing profile");
+      return;
+    }
+    openOnboarding(0);
+  }
+
+  function renderObChoices() {
+    document.getElementById("obClassList").innerHTML = CLASS_OPTIONS.map(c => `
+      <div class="choice-card ${obDraft.studentClass === c.id ? "selected" : ""}" onclick="selectObClass('${c.id}')">
+        <div class="choice-left">
+          <div class="choice-emoji">${c.emoji}</div>
+          <div>
+            <div class="choice-title">${c.id}</div>
+            <div class="choice-sub">${c.sub}</div>
+          </div>
+        </div>
+        <div class="choice-check">${obDraft.studentClass === c.id ? "✓" : ""}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("obGoalList").innerHTML = GOAL_OPTIONS.map(g => `
+      <div class="choice-card ${obDraft.goal === g.id ? "selected" : ""}" onclick="selectObGoal('${g.id}')">
+        <div class="choice-left">
+          <div class="choice-emoji">${g.emoji}</div>
+          <div>
+            <div class="choice-title">${g.id}</div>
+            <div class="choice-sub">${g.sub}</div>
+          </div>
+        </div>
+        <div class="choice-check">${obDraft.goal === g.id ? "✓" : ""}</div>
+      </div>
+    `).join("");
+
+    document.getElementById("obDistractionGrid").innerHTML = DISTRACTION_OPTIONS.map(d => {
+      const sel = obDraft.distractions.includes(d.id);
+      return `
+        <div class="distraction-chip ${sel ? "selected" : ""}" onclick="toggleObDistraction('${d.id}')">
+          <span class="chip-tag">${sel ? "BLOCK" : "ALLOW"}</span>
+          <div style="font-size:24px;">${d.icon}</div>
+          <div>
+            <div style="font-size:13.5px; font-weight:700;">${d.name}</div>
+            <div style="font-size:11px; color:var(--text-dim); margin-top:2px;">${d.desc}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function onObNameChange() {
+    obDraft.name = document.getElementById("obNameInput").value.trim();
+    updateObButton();
+  }
+
+  function selectObClass(val) {
+    obDraft.studentClass = val;
+    renderObChoices();
+    updateObButton();
+  }
+
+  function selectObGoal(val) {
+    obDraft.goal = val;
+    renderObChoices();
+    updateObButton();
+  }
+
+  function toggleObDistraction(id) {
+    if (obDraft.distractions.includes(id)) {
+      obDraft.distractions = obDraft.distractions.filter(x => x !== id);
+    } else {
+      obDraft.distractions.push(id);
+    }
+    renderObChoices();
+    updateObButton();
+  }
+
+  function updateImpactCalc() {
+    const hrs = parseFloat(document.getElementById("obHoursSlider").value);
+    obDraft.dailyLostHours = hrs;
+    const daysLost = Math.round((hrs * 365) / 24);
+    document.getElementById("obHoursVal").textContent = hrs % 1 === 0 ? hrs.toFixed(0) : hrs.toFixed(1);
+    document.getElementById("obDaysLost").textContent = `${daysLost} full days`;
+  }
+
+  function goObStep(step, isBack = false) {
+    obSetupTimers.forEach(clearTimeout);
+    obSetupTimers = [];
+    obStep = step;
+
+    const firstName = obDraft.name || "there";
+    document.getElementById("obClassHeading").textContent = `Which class are you in, ${firstName}?`;
+    document.getElementById("obImpactHeading").textContent = `${firstName}, how much time do distractions steal daily?`;
+
+    document.querySelectorAll(".ob-slide").forEach(el => {
+      el.classList.remove("active", "back-anim");
+      if (Number(el.dataset.step) === step) {
+        el.classList.add("active");
+        if (isBack) el.classList.add("back-anim");
+      }
+    });
+
+    const pct = step === 0 ? 8 : Math.round((step / 6) * 100);
+    document.getElementById("obProgressFill").style.width = `${pct}%`;
+    document.getElementById("obStepTag").textContent = step === 0 ? "" : `${step}/6`;
+    document.getElementById("obBackBtn").classList.toggle("hidden", step === 0 || step === 6);
+
+    if (step === 1) {
+      setTimeout(() => document.getElementById("obNameInput").focus(), 220);
+    }
+    if (step === 6) {
+      runSetupAnimation();
+    }
+    updateObButton();
+  }
+
+  function updateObButton() {
+    const btn = document.getElementById("obNextBtn");
+    if (obStep === 0) {
+      btn.textContent = "Get Started";
+      btn.disabled = false;
+    } else if (obStep === 1) {
+      btn.textContent = "Continue";
+      btn.disabled = obDraft.name.length < 2;
+    } else if (obStep === 5) {
+      btn.textContent = "Build My Orion Plan";
+      btn.disabled = false;
+    } else if (obStep === 6) {
+      btn.textContent = obSetupFinished ? "Enter Orion" : "Setting up Orion...";
+      btn.disabled = !obSetupFinished;
+    } else {
+      btn.textContent = "Continue";
+      btn.disabled = false;
+    }
+  }
+
+  function obPrev() {
+    if (obStep > 0 && obStep < 6) goObStep(obStep - 1, true);
+  }
+
+  function obNext() {
+    if (obStep < 6) {
+      goObStep(obStep + 1, false);
+    } else if (obSetupFinished) {
+      finishOnboarding();
+    }
+  }
+
+  function runSetupAnimation() {
+    obSetupFinished = false;
+    const ring = document.getElementById("setupRing");
+    ring.className = "setup-ring";
+    ring.innerHTML = "";
+    document.getElementById("setupTitle").textContent = `Calibrating Orion for ${obDraft.name}...`;
+    document.getElementById("setupSub").textContent = "Personalizing your focus shield";
+    document.getElementById("studentPass").classList.remove("show");
+
+    document.getElementById("chkText-0").textContent = `Configuring ${obDraft.studentClass} • ${obDraft.goal}`;
+    document.getElementById("chkText-1").textContent = `Locking ${obDraft.distractions.length} distraction app(s)`;
+    document.getElementById("chkText-2").textContent = `Preparing ${obDraft.goal} starter tasks`;
+
+    for (let i = 0; i < 4; i++) {
+      const item = document.getElementById("chk-" + i);
+      item.className = "setup-item";
+      item.firstElementChild.textContent = "○";
+    }
+
+    const stepDelays = [250, 850, 1450, 2050];
+    stepDelays.forEach((delay, idx) => {
+      obSetupTimers.push(setTimeout(() => {
+        const item = document.getElementById("chk-" + idx);
+        item.classList.add("active-step");
+        item.firstElementChild.textContent = "◉";
+      }, delay));
+
+      obSetupTimers.push(setTimeout(() => {
+        const item = document.getElementById("chk-" + idx);
+        item.classList.remove("active-step");
+        item.classList.add("done-step");
+        item.firstElementChild.textContent = "✓";
+      }, delay + 460));
+    });
+
+    obSetupTimers.push(setTimeout(() => {
+      ring.classList.add("done");
+      ring.innerHTML = `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+      document.getElementById("setupTitle").textContent = "Your Focus Shield is Ready!";
+      document.getElementById("setupSub").textContent = "Welcome aboard, " + obDraft.name;
+
+      const daysLost = Math.round((obDraft.dailyLostHours * 365) / 24);
+      document.getElementById("passName").textContent = obDraft.name;
+      document.getElementById("passClassGoal").textContent = `${obDraft.studentClass} • ${obDraft.goal}`;
+      document.getElementById("passBlocked").textContent = `${obDraft.distractions.length} apps`;
+      document.getElementById("passReclaim").textContent = `${daysLost} days/yr`;
+      document.getElementById("studentPass").classList.add("show");
+
+      obSetupFinished = true;
+      updateObButton();
+    }, 2650));
+  }
+
+  function finishOnboarding() {
+    const goalChanged = state.profile.goal !== obDraft.goal || !state.profile.onboarded;
+    state.profile = {
+      ...obDraft,
+      onboarded: true
+    };
+
+    // Sync chosen distractions into app whitelist
+    state.apps.forEach(app => {
+      if (DISTRACTION_OPTIONS.some(d => d.id === app.id)) {
+        app.allowed = !obDraft.distractions.includes(app.id);
+      }
+    });
+
+    // Update starter tasks if first setup or goal changed while unlocked
+    if (goalChanged && !state.isLocked) {
+      state.tasks = getStarterTasksForGoal(obDraft.goal);
+      state.nextTaskId = state.tasks.length + 1;
+    }
+
+    saveState();
+    document.getElementById("onboarding").classList.remove("show");
+    renderAll();
+    showToast(`Welcome to Orion, ${state.profile.name}!`);
+  }
+
+  // ======================================================
+  // CLOCK & TIMER LOOP
+  // ======================================================
   function updateClock() {
     const now = new Date();
     const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -1188,7 +1915,6 @@
   setInterval(updateClock, 1000);
   updateClock();
 
-  // Task Countdown Loop
   setInterval(() => {
     let changed = false;
     state.tasks.forEach(t => {
@@ -1209,7 +1935,9 @@
     }
   }, 1000);
 
-  // Navigation
+  // ======================================================
+  // MAIN APP CONTROLS
+  // ======================================================
   function switchTab(tab, btnEl) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
     document.getElementById("screen-" + tab).classList.add("active");
@@ -1218,7 +1946,6 @@
     renderAll();
   }
 
-  // Toast
   function showToast(msg) {
     const el = document.getElementById("toast");
     el.textContent = msg;
@@ -1227,7 +1954,6 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  // Bottom Sheet Helpers
   function openSheet({ title, desc, confirmText, danger = false, onConfirm }) {
     document.getElementById("sheetTitle").textContent = title;
     document.getElementById("sheetDesc").textContent = desc;
@@ -1246,15 +1972,14 @@
     renderControl();
   }
 
-  // Permissions
   const permCopy = {
     accessibility: {
       title: "Allow Orion Accessibility Control?",
-      desc: "Orion will monitor active apps in real time and intercept any distracting app not on your whitelist."
+      desc: "Orion monitors active apps in real time and blocks distracting apps not on your whitelist."
     },
     admin: {
       title: "Activate Device Administrator?",
-      desc: "Prevents uninstalling or force-stopping Orion while a Lockdown session is active."
+      desc: "Stops uninstalling or force-stopping Orion during an active Lockdown session."
     },
     overlay: {
       title: "Allow Display Over Other Apps?",
@@ -1262,7 +1987,7 @@
     },
     all: {
       title: "Grant Full Device Control to Orion?",
-      desc: "Enables Accessibility Engine, Device Administrator protection, and Lock Shield overlay in one step."
+      desc: "Enables Accessibility Engine, Device Administrator protection, and Lock Shield overlay in one tap."
     }
   };
 
@@ -1272,7 +1997,6 @@
       return;
     }
     if (checkboxEl.checked) {
-      // Revert visually until confirmed in Android-style sheet
       checkboxEl.checked = false;
       openPermissionSheet(key);
     } else {
@@ -1313,14 +2037,13 @@
     return state.tasks.filter(t => !t.completed);
   }
 
-  // Lockdown Engine
   function promptActivateLock() {
     if (permCount() < 3 || getPendingTasks().length === 0 || state.isLocked) return;
     const pending = getPendingTasks().length;
     const allowed = state.apps.filter(a => a.allowed).length;
     openSheet({
       title: "Start Orion Lockdown?",
-      desc: `Your phone will restrict all non-whitelisted apps until ${pending} task(s) are completed. Only ${allowed} whitelisted app(s) will stay accessible.`,
+      desc: `All non-whitelisted apps stay locked until ${pending} task(s) are finished. Only ${allowed} allowed app(s) will open.`,
       confirmText: "Lock Device",
       danger: true,
       onConfirm: () => {
@@ -1336,7 +2059,7 @@
     if (state.isLocked && getPendingTasks().length === 0) {
       state.isLocked = false;
       saveState();
-      showToast("All tasks complete — Orion unlocked!");
+      showToast(`Great work ${state.profile.name || ""}! Orion unlocked.`);
       renderAll();
     }
   }
@@ -1344,20 +2067,19 @@
   function resetAppData() {
     if (state.isLocked) return;
     openSheet({
-      title: "Reset Orion Data?",
-      desc: "Restores default sample tasks, permissions, and app whitelist.",
+      title: "Reset Orion Completely?",
+      desc: "Clears your student profile, tasks, and permissions, and restarts the welcome intro.",
       confirmText: "Reset",
       danger: true,
       onConfirm: () => {
         state = getDefaultState();
         saveState();
-        showToast("Orion reset to defaults");
         renderAll();
+        openOnboarding(0);
       }
     });
   }
 
-  // Tasks
   function addTask() {
     const titleEl = document.getElementById("newTaskTitle");
     const minsEl = document.getElementById("newTaskMinutes");
@@ -1427,7 +2149,6 @@
     return `${m}:${s}`;
   }
 
-  // Whitelist
   function setAppFilter(mode, btnEl) {
     appFilter = mode;
     document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
@@ -1445,22 +2166,21 @@
     }
   }
 
-  // Phone Home & Mini-Apps
   function launchApp(appId) {
     const app = state.apps.find(a => a.id === appId);
     if (!app) return;
 
     if (state.isLocked && !app.allowed) {
+      const studentName = state.profile.name ? `${state.profile.name}, ` : "";
       document.getElementById("blockedTitle").textContent = `${app.name} is Locked`;
       document.getElementById("blockedAppText").textContent =
-        `Orion blocked ${app.name}. Finish your required tasks to restore full access.`;
+        `${studentName}Orion blocked ${app.name}. Stay locked in on ${state.profile.goal} and finish your tasks first.`;
       document.getElementById("blockerTaskSummary").innerHTML = getPendingTasks()
         .map(t => `• ${escapeHtml(t.title)}${t.durationSec > 0 ? ` (${formatTime(t.remainingSec)})` : ""}`)
         .join("<br>");
       document.getElementById("blockerOverlay").classList.add("show");
       return;
     }
-
     openMiniApp(app);
   }
 
@@ -1485,7 +2205,7 @@
     } else if (app.id === "pdf") {
       body.innerHTML = `
         <div class="card">
-          <div style="font-size:15px; font-weight:700; margin-bottom:6px;">Quick Study Formula Sheet</div>
+          <div style="font-size:15px; font-weight:700; margin-bottom:6px;">${escapeHtml(state.profile.studentClass)} Quick Formula Sheet</div>
           <p style="font-size:13.5px; color:var(--text-dim); line-height:1.75;">
             • Ohm's Law: V = IR<br>
             • Kinetic Energy: K = ½mv²<br>
@@ -1559,6 +2279,12 @@
 
   // Renderers
   function renderControl() {
+    const name = state.profile.name || "Student";
+    document.getElementById("profileAvatar").textContent = name.charAt(0).toUpperCase();
+    document.getElementById("profileName").textContent = name;
+    document.getElementById("profileMeta").textContent = `${state.profile.studentClass} • ${state.profile.goal}`;
+    document.getElementById("replayIntroBtn").disabled = state.isLocked;
+
     const pCount = permCount();
     const pending = getPendingTasks().length;
     const total = state.tasks.length;
@@ -1595,7 +2321,7 @@
       chipText.textContent = "LOCKDOWN";
       hero.classList.add("locked-mode");
       heroTitle.textContent = "Orion Lockdown Active";
-      heroSub.textContent = `Device control enforced. Complete ${pending} remaining task(s) to auto-unlock.`;
+      heroSub.textContent = `Stay focused, ${name}. Complete ${pending} task(s) to auto-unlock.`;
       lockBtn.disabled = true;
       lockLabel.textContent = "Locked Until Tasks Finish";
     } else {
@@ -1613,7 +2339,7 @@
         heroSub.textContent = "Create at least 1 task in the Tasks tab before locking your phone.";
       } else {
         heroTitle.textContent = "Ready for Lockdown";
-        heroSub.textContent = "Permissions active. Lock your phone and test blocking in the Phone tab.";
+        heroSub.textContent = "Permissions active. Lock your phone and test blocking in Phone.";
       }
     }
   }
